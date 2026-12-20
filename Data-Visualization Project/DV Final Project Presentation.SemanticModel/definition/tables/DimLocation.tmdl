@@ -1,0 +1,49 @@
+table DimLocation
+	lineageTag: 0dcb69b6-b21f-4699-8050-708d2698df72
+
+	column LocationKey
+		dataType: int64
+		formatString: 0
+		lineageTag: a27898bb-37e6-4dd7-9c77-493e0dd5aedd
+		summarizeBy: none
+		sourceColumn: LocationKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 657e36cf-d15e-48b1-b905-eafe788e011f
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: e4237ebc-f27e-4688-800f-47d558dd0be3
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Geo-location Data'
+		dataType: string
+		lineageTag: 9bf6ddb1-89d3-4e27-991d-3782319113d4
+		summarizeBy: none
+		sourceColumn: Geo-location Data
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimLocation = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimLocation_Sheet = Source{[Item="DimLocation",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimLocation_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"LocationKey", Int64.Type}, {"State", type text}, {"City", type text}, {"Geo-location Data", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

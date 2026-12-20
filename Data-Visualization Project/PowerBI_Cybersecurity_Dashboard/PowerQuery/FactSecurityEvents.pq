@@ -1,0 +1,27 @@
+let
+    Source = Source_CleanedCybersecurity,
+    AddEventID = Table.AddIndexColumn(Source, "EventID", 1, 1, Int64.Type),
+    AddDateKey = Table.AddColumn(AddEventID, "DateKey", each Date.From([Timestamp]), type date),
+    AddHourKey = Table.AddColumn(AddDateKey, "HourKey", each [Hour], Int64.Type),
+    AddMonthNumber = Table.AddColumn(AddHourKey, "Month Number", each Date.Month([Month]), Int64.Type),
+    MergeAttack = Table.NestedJoin(AddMonthNumber, {"Attack Type"}, DimAttack, {"Attack Type"}, "Attack", JoinKind.LeftOuter),
+    ExpandAttack = Table.ExpandTableColumn(MergeAttack, "Attack", {"AttackKey"}, {"AttackKey"}),
+    MergeSeverity = Table.NestedJoin(ExpandAttack, {"Severity Level"}, DimSeverity, {"Severity Level"}, "Severity", JoinKind.LeftOuter),
+    ExpandSeverity = Table.ExpandTableColumn(MergeSeverity, "Severity", {"SeverityKey"}, {"SeverityKey"}),
+    MergeAction = Table.NestedJoin(ExpandSeverity, {"Action Taken"}, DimAction, {"Action Taken"}, "Action", JoinKind.LeftOuter),
+    ExpandAction = Table.ExpandTableColumn(MergeAction, "Action", {"ActionKey"}, {"ActionKey"}),
+    MergeSegment = Table.NestedJoin(ExpandAction, {"Network Segment"}, DimNetworkSegment, {"Network Segment"}, "Segment", JoinKind.LeftOuter),
+    ExpandSegment = Table.ExpandTableColumn(MergeSegment, "Segment", {"SegmentKey"}, {"SegmentKey"}),
+    MergeProtocol = Table.NestedJoin(ExpandSegment, {"Protocol"}, DimProtocol, {"Protocol"}, "ProtocolDim", JoinKind.LeftOuter),
+    ExpandProtocol = Table.ExpandTableColumn(MergeProtocol, "ProtocolDim", {"ProtocolKey"}, {"ProtocolKey"}),
+    MergeTraffic = Table.NestedJoin(ExpandProtocol, {"Traffic Type"}, DimTraffic, {"Traffic Type"}, "TrafficDim", JoinKind.LeftOuter),
+    ExpandTraffic = Table.ExpandTableColumn(MergeTraffic, "TrafficDim", {"TrafficKey"}, {"TrafficKey"}),
+    MergeLocation = Table.NestedJoin(ExpandTraffic, {"State", "City", "Geo-location Data"}, DimLocation, {"State", "City", "Geo-location Data"}, "Location", JoinKind.LeftOuter),
+    ExpandLocation = Table.ExpandTableColumn(MergeLocation, "Location", {"LocationKey"}, {"LocationKey"}),
+    MergeDevice = Table.NestedJoin(ExpandLocation, {"Device OS", "Browser Family"}, DimDevice, {"Device OS", "Browser Family"}, "Device", JoinKind.LeftOuter),
+    ExpandDevice = Table.ExpandTableColumn(MergeDevice, "Device", {"DeviceKey"}, {"DeviceKey"}),
+    MergeBand = Table.NestedJoin(ExpandDevice, {"Anomaly Band"}, DimAnomalyBand, {"Anomaly Band"}, "Band", JoinKind.LeftOuter),
+    ExpandBand = Table.ExpandTableColumn(MergeBand, "Band", {"BandKey"}, {"AnomalyBandKey"}),
+    Keep = Table.SelectColumns(ExpandBand, {"EventID", "Timestamp", "DateKey", "HourKey", "AttackKey", "SeverityKey", "ActionKey", "SegmentKey", "ProtocolKey", "TrafficKey", "LocationKey", "DeviceKey", "AnomalyBandKey", "Attack Type", "Severity Level", "Action Taken", "Network Segment", "Protocol", "Traffic Type", "State", "City", "Geo-location Data", "Device OS", "Browser Family", "Source Port", "Destination Port", "Packet Length", "Anomaly Scores", "Blocked", "IoC Detected", "Alert Triggered", "Proxy Used", "Firewall Log", "IDS/IPS Alert", "Anomaly Band", "High Anomaly", "Packet Size Band", "Month Number"})
+in
+    Keep

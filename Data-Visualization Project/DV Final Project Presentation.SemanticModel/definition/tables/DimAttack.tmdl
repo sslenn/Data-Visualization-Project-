@@ -1,0 +1,33 @@
+table DimAttack
+	lineageTag: 711b780d-9cd2-4a9b-9e45-afb6ba0a2674
+
+	column AttackKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 544e6d5d-dcb5-41fb-a4fe-0bb10af7e161
+		summarizeBy: none
+		sourceColumn: AttackKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Attack Type'
+		dataType: string
+		lineageTag: c1e3055b-4154-4772-bc07-889c7a7ed43e
+		summarizeBy: none
+		sourceColumn: Attack Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimAttack = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimAttack_Sheet = Source{[Item="DimAttack",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimAttack_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"AttackKey", Int64.Type}, {"Attack Type", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

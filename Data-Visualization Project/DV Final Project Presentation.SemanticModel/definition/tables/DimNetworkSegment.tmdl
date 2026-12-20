@@ -1,0 +1,33 @@
+table DimNetworkSegment
+	lineageTag: dbc1fcf4-e908-48c5-a4ca-512af999095d
+
+	column SegmentKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 77abcaa2-e392-497a-9f7f-b84614a804cf
+		summarizeBy: none
+		sourceColumn: SegmentKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Network Segment'
+		dataType: string
+		lineageTag: 63a17926-be27-4fc7-a8bb-465d8b481579
+		summarizeBy: none
+		sourceColumn: Network Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimNetworkSegment = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimNetworkSegment_Sheet = Source{[Item="DimNetworkSegment",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimNetworkSegment_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SegmentKey", Int64.Type}, {"Network Segment", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,33 @@
+table DimAction
+	lineageTag: 47fcbb87-e3ba-4eab-9e48-952e098673d1
+
+	column ActionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: adc0d3ac-b54a-4ee9-8404-918cad787e2c
+		summarizeBy: none
+		sourceColumn: ActionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Action Taken'
+		dataType: string
+		lineageTag: 7f438555-c65e-4652-bf0e-df33f91b6896
+		summarizeBy: none
+		sourceColumn: Action Taken
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimAction = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimAction_Sheet = Source{[Item="DimAction",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimAction_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ActionKey", Int64.Type}, {"Action Taken", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

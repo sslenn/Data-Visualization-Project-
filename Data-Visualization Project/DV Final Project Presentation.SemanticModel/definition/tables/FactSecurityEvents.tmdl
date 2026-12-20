@@ -1,0 +1,560 @@
+table FactSecurityEvents
+	lineageTag: d57cfa2f-4a93-44e8-8f25-1f12d262feb8
+
+	measure 'Blocked Events' =
+			
+			CALCULATE ( [Total Events], KEEPFILTERS ( DimAction[Action Taken] = "Blocked" ) )
+		formatString: 0
+		lineageTag: 14a2627c-2183-44b0-b95f-6f64660b69c2
+
+	measure 'Percent Blocked' = COALESCE ( DIVIDE ( [Blocked Events], [Total Events], 0 ), 0 )
+		lineageTag: 519e45eb-55c3-4176-a4b6-93212caec9ee
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'High Severity Events' =
+			
+			CALCULATE ( [Total Events], KEEPFILTERS ( DimSeverity[Severity Level] = "High" ) )
+		formatString: 0
+		lineageTag: ad3aa1ba-554b-406d-8e53-3cb12a7e81a9
+
+	measure 'Action Share %' =
+			
+			DIVIDE (
+			    [Total Events],
+			    CALCULATE ( [Total Events], REMOVEFILTERS ( DimAction[Action Taken] ) )
+			)
+		lineageTag: f1718115-ef8e-43a1-99cf-7cb7b1004b14
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'IoC Detection Rate' =
+			
+			DIVIDE (
+			    CALCULATE ( [Total Events], FactSecurityEvents[IoC Detected] = "Yes" ),
+			    [Total Events]
+			)
+		formatString: 0.00
+		lineageTag: 1a58cf6d-b31d-48b3-84b7-d8f68c7d2526
+
+	measure 'Alert Trigger Rate' =
+			
+			DIVIDE (
+			    CALCULATE ( [Total Events], FactSecurityEvents[Alert Triggered] = "Yes" ),
+			    [Total Events]
+			)
+		formatString: 0.00
+		lineageTag: 08abf237-2604-47a0-bd9b-25bc2bd81c30
+
+	measure 'Proxy Usage Rate' =
+			
+			DIVIDE (
+			    CALCULATE ( [Total Events], FactSecurityEvents[Proxy Used] = "Yes" ),
+			    [Total Events]
+			)
+		formatString: 0.00
+		lineageTag: c37cc77e-0f6f-4581-b45f-fbee22efb624
+
+	measure 'Partial Month' =
+			
+			IF ( MAX ( DimDate[Year] ) = 2023 && MAX ( DimDate[Month Number] ) = 10, "October 2023 is partial", BLANK () )
+		lineageTag: 49cde6d8-2245-45ac-add2-246fff77e71a
+
+	measure 'Percent High Severity' = COALESCE ( DIVIDE ( [High Severity Events], [Total Events], 0 ), 0 )
+		lineageTag: 6bf8d0d5-6b69-43ad-814e-35fa62fbc2f5
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Mean Anomaly Score' = AVERAGE ( FactSecurityEvents[Anomaly Scores] )
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: ddc71028-2672-41f4-b4a8-d526b3dfb139
+
+	measure 'IDS/IPS Alert Rate' =
+			
+			DIVIDE (
+			    CALCULATE (
+			        [Total Events],
+			        FactSecurityEvents[IDS/IPS Alert] = "Yes"
+			    ),
+			    [Total Events]
+			)
+		formatString: 0.00
+		lineageTag: 77d4f574-627e-468b-b751-8278640eed18
+
+	measure 'Detection Signal Rate' = ```
+			
+			SWITCH (
+			    SELECTEDVALUE ( 'Detection Signals'[Signal] ),
+			    "IoC Detection Rate",
+			        DIVIDE (
+			            CALCULATE ( [Total Events], FactSecurityEvents[IoC Detected] = "Yes" ),
+			            [Total Events]
+			        ),
+			    "Alert Trigger Rate",
+			        DIVIDE (
+			            CALCULATE ( [Total Events], FactSecurityEvents[Alert Triggered] = "Yes" ),
+			            [Total Events]
+			        ),
+			    "Proxy Usage Rate",
+			        DIVIDE (
+			            CALCULATE ( [Total Events], FactSecurityEvents[Proxy Used] = "Yes" ),
+			            [Total Events]
+			        ),
+			    "Firewall Log Rate",
+			        DIVIDE (
+			            CALCULATE ( [Total Events], FactSecurityEvents[Firewall Log] = "Yes" ),
+			            [Total Events]
+			        ),
+			    "IDS/IPS Alert Rate",
+			        DIVIDE (
+			            CALCULATE ( [Total Events], FactSecurityEvents[IDS/IPS Alert] = "Yes" ),
+			            [Total Events]
+			        )
+			)
+			
+			```
+		lineageTag: 43008e88-f3c7-4d65-af05-9bff6c9d7660
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Events' = COUNTROWS ( FactSecurityEvents )
+		formatString: 0
+		lineageTag: 061fd9a3-b476-4c00-b074-c9f35864857a
+
+	column EventID
+		dataType: int64
+		formatString: 0
+		lineageTag: 67e5a054-eef2-490a-9e28-aed74829e8ae
+		summarizeBy: count
+		sourceColumn: EventID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Timestamp
+		dataType: double
+		lineageTag: 3f68b9f7-5124-4896-a7aa-eec015872e11
+		summarizeBy: sum
+		sourceColumn: Timestamp
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Source Port'
+		dataType: int64
+		formatString: 0
+		lineageTag: 262d3b1b-3e50-45d9-9da2-963775b6daa2
+		summarizeBy: sum
+		sourceColumn: Source Port
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Destination Port'
+		dataType: int64
+		formatString: 0
+		lineageTag: 01ea9fe3-b940-4590-b77d-3ed9627f34d6
+		summarizeBy: sum
+		sourceColumn: Destination Port
+
+		annotation SummarizationSetBy = Automatic
+
+	column Protocol
+		dataType: string
+		lineageTag: 51371ecb-634b-4dfa-b555-6db01023defa
+		summarizeBy: none
+		sourceColumn: Protocol
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Packet Length'
+		dataType: int64
+		formatString: 0
+		lineageTag: 320623cb-e671-4a1e-b958-594deabd07d1
+		summarizeBy: sum
+		sourceColumn: Packet Length
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Packet Type'
+		dataType: string
+		lineageTag: d0cb821e-428b-4601-bf31-52f3b6348d21
+		summarizeBy: none
+		sourceColumn: Packet Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Traffic Type'
+		dataType: string
+		lineageTag: dde1d44e-f324-493b-a361-58f1c3e4b50f
+		summarizeBy: none
+		sourceColumn: Traffic Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Malware Indicators'
+		dataType: string
+		lineageTag: e6fdfaf9-4b6c-41bb-9424-15c97b606b4c
+		summarizeBy: none
+		sourceColumn: Malware Indicators
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Anomaly Scores'
+		dataType: double
+		lineageTag: d7e5b3c8-d414-43ec-b9a8-b6659b677e55
+		summarizeBy: sum
+		sourceColumn: Anomaly Scores
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Alerts/Warnings
+		dataType: string
+		lineageTag: 207b154f-6e69-446f-8644-293e74ebe8e2
+		summarizeBy: none
+		sourceColumn: Alerts/Warnings
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Attack Type'
+		dataType: string
+		lineageTag: 4dbe2597-f88c-45f6-99d2-32aebae61ef1
+		summarizeBy: none
+		sourceColumn: Attack Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Attack Signature'
+		dataType: string
+		lineageTag: f0a692ea-6f97-4711-9e20-2067077c2962
+		summarizeBy: none
+		sourceColumn: Attack Signature
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Action Taken'
+		dataType: string
+		lineageTag: ece80830-c145-472a-a831-1a93d45fc743
+		summarizeBy: none
+		sourceColumn: Action Taken
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Severity Level'
+		dataType: string
+		lineageTag: eeeb07c4-aa9b-4789-b4f1-1ef3bf7d8af8
+		summarizeBy: none
+		sourceColumn: Severity Level
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Network Segment'
+		dataType: string
+		lineageTag: 6099bfb3-2367-4246-88d6-5f5a12f43712
+		summarizeBy: none
+		sourceColumn: Network Segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Geo-location Data'
+		dataType: string
+		lineageTag: 37a4a2fd-c15e-4f11-bbce-e0cbfdeb2c2f
+		summarizeBy: none
+		sourceColumn: Geo-location Data
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Firewall Logs'
+		dataType: string
+		lineageTag: 3bd54ec7-0974-4965-9e27-4bc9092e4776
+		summarizeBy: none
+		sourceColumn: Firewall Logs
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'IDS/IPS Alerts'
+		dataType: string
+		lineageTag: ffdae8f5-a0cf-479c-84f2-b5906bc6d530
+		summarizeBy: none
+		sourceColumn: IDS/IPS Alerts
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Log Source'
+		dataType: string
+		lineageTag: 491bafcc-68c1-46d2-ae97-bd4c7c60b34e
+		summarizeBy: none
+		sourceColumn: Log Source
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'IoC Detected'
+		dataType: string
+		lineageTag: db373701-1305-48d0-96ba-156cdea5d42b
+		summarizeBy: none
+		sourceColumn: IoC Detected
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Alert Triggered'
+		dataType: string
+		lineageTag: 111861ff-38c7-4e49-a6f7-c19f1bf2b6b8
+		summarizeBy: none
+		sourceColumn: Alert Triggered
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Proxy Used'
+		dataType: string
+		lineageTag: 04a4b2fd-fc70-42fd-8aa5-7f6afb9b168e
+		summarizeBy: none
+		sourceColumn: Proxy Used
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Firewall Log'
+		dataType: string
+		lineageTag: c1598631-09bb-46a9-9ceb-192dc129cecc
+		summarizeBy: none
+		sourceColumn: Firewall Log
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'IDS/IPS Alert'
+		dataType: string
+		lineageTag: 3046814a-2898-4669-89ee-bf0b0178e20e
+		summarizeBy: none
+		sourceColumn: IDS/IPS Alert
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 63c64058-800e-4a4a-a547-c93f421a0d9f
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: 59b7fecb-4d15-4710-8914-3e0ddd0fbf48
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Device OS'
+		dataType: string
+		lineageTag: 542fb3a5-72be-4bab-82d8-03aa6028327d
+		summarizeBy: none
+		sourceColumn: Device OS
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Browser Family'
+		dataType: string
+		lineageTag: 1c0e1f47-4203-45c0-976e-3e3687943fc0
+		summarizeBy: none
+		sourceColumn: Browser Family
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: d574f7a4-ad62-45d9-b9bb-50a59f552825
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 6df5a477-52c8-49e4-8c44-8855c9bccbfb
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 2093280e-7e23-4f45-a723-3789331c20f6
+		summarizeBy: sum
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfWeek
+		dataType: string
+		lineageTag: 8451dbd1-6b9b-495e-b731-7f5061aff593
+		summarizeBy: none
+		sourceColumn: DayOfWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hour
+		dataType: int64
+		formatString: 0
+		lineageTag: bd599d2d-6122-4f5a-9cae-7c4f81f6411e
+		summarizeBy: sum
+		sourceColumn: Hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column Blocked
+		dataType: int64
+		formatString: 0
+		lineageTag: a71a1342-5731-4537-b8b2-f1b82011c5aa
+		summarizeBy: sum
+		sourceColumn: Blocked
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Anomaly Band'
+		dataType: string
+		lineageTag: d44bbdc8-041f-4e39-9dd9-cc42d9677bf6
+		summarizeBy: none
+		sourceColumn: Anomaly Band
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'High Anomaly'
+		dataType: string
+		lineageTag: 4adbb043-6973-4f3b-9c3a-d5ac7a9daaad
+		summarizeBy: none
+		sourceColumn: High Anomaly
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Packet Size Band'
+		dataType: string
+		lineageTag: b02c1c92-c22b-475f-90c4-8e53c7610585
+		summarizeBy: none
+		sourceColumn: Packet Size Band
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 1a23bba4-b84f-4f54-b792-92c951bf37b9
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column HourKey
+		dataType: int64
+		formatString: 0
+		lineageTag: a82e4d86-1f11-47f5-9674-e8f1f1fd5635
+		summarizeBy: none
+		sourceColumn: HourKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: fd974fab-79a6-44b0-b231-3c3365e015ba
+		summarizeBy: sum
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column AttackKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 1f1cef34-73ef-4a24-bd3e-233d0d003ea0
+		summarizeBy: none
+		sourceColumn: AttackKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SeverityKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 460365eb-cabf-43d7-9cb9-67e4171c9b34
+		summarizeBy: none
+		sourceColumn: SeverityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ActionKey
+		dataType: int64
+		formatString: 0
+		lineageTag: f474d1e3-6166-4751-a9ba-d048ef956cdc
+		summarizeBy: none
+		sourceColumn: ActionKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SegmentKey
+		dataType: int64
+		formatString: 0
+		lineageTag: cf402d4f-5728-4c1d-8602-aec9db4583f0
+		summarizeBy: none
+		sourceColumn: SegmentKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProtocolKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 64692808-2f99-4bef-84dd-8a92a1a50a73
+		summarizeBy: none
+		sourceColumn: ProtocolKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column TrafficKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 63069ab0-0fb4-49cf-a8c2-9d5e9bace2ea
+		summarizeBy: none
+		sourceColumn: TrafficKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column LocationKey
+		dataType: int64
+		formatString: 0
+		lineageTag: d7364867-ed9e-416c-92f4-29cb25805b8f
+		summarizeBy: none
+		sourceColumn: LocationKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DeviceKey
+		dataType: int64
+		formatString: 0
+		lineageTag: f676fe0d-aabe-4ed3-9fcf-cdace19dd00e
+		summarizeBy: none
+		sourceColumn: DeviceKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnomalyBandKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f6b7cb8-99d8-4da6-bf16-53849943457d
+		summarizeBy: count
+		sourceColumn: AnomalyBandKey
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactSecurityEvents = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    FactSecurityEvents_Sheet = Source{[Item="FactSecurityEvents",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(FactSecurityEvents_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"EventID", Int64.Type}, {"Timestamp", type number}, {"Source Port", Int64.Type}, {"Destination Port", Int64.Type}, {"Protocol", type text}, {"Packet Length", Int64.Type}, {"Packet Type", type text}, {"Traffic Type", type text}, {"Malware Indicators", type text}, {"Anomaly Scores", type number}, {"Alerts/Warnings", type text}, {"Attack Type", type text}, {"Attack Signature", type text}, {"Action Taken", type text}, {"Severity Level", type text}, {"Network Segment", type text}, {"Geo-location Data", type text}, {"Firewall Logs", type text}, {"IDS/IPS Alerts", type text}, {"Log Source", type text}, {"IoC Detected", type text}, {"Alert Triggered", type text}, {"Proxy Used", type text}, {"Firewall Log", type text}, {"IDS/IPS Alert", type text}, {"City", type text}, {"State", type text}, {"Device OS", type text}, {"Browser Family", type text}, {"Year", Int64.Type}, {"Quarter", type text}, {"Month", Int64.Type}, {"DayOfWeek", type text}, {"Hour", Int64.Type}, {"Blocked", Int64.Type}, {"Anomaly Band", type text}, {"High Anomaly", type text}, {"Packet Size Band", type text}, {"DateKey", Int64.Type}, {"HourKey", Int64.Type}, {"Month Number", Int64.Type}, {"AttackKey", Int64.Type}, {"SeverityKey", Int64.Type}, {"ActionKey", Int64.Type}, {"SegmentKey", Int64.Type}, {"ProtocolKey", Int64.Type}, {"TrafficKey", Int64.Type}, {"LocationKey", Int64.Type}, {"DeviceKey", Int64.Type}, {"AnomalyBandKey", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,58 @@
+table DimHour
+	lineageTag: a8426522-8b81-448b-858f-19dba823fe96
+
+	column HourKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 252f5995-a5b6-4d2f-8fbe-8a079141f6d2
+		summarizeBy: none
+		sourceColumn: HourKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hour
+		dataType: int64
+		formatString: 0
+		lineageTag: b56f53d8-5cd3-4bf0-95dc-f7a4889419d1
+		summarizeBy: none
+		sourceColumn: Hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hour Label'
+		dataType: string
+		lineageTag: 61489f16-0eb6-4d12-92cd-d8f2b1a93e54
+		summarizeBy: none
+		sourceColumn: Hour Label
+		sortByColumn: 'Hour Sort'
+
+		changedProperty = DataType
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Hour Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: d0b74c62-c84f-49b4-9c31-fc664c76afdb
+		summarizeBy: none
+		sourceColumn: Hour Sort
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimHour = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimHour_Sheet = Source{[Item="DimHour",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimHour_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"HourKey", Int64.Type}, {"Hour", Int64.Type}, {"Hour Label", type time}, {"Hour Sort", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
