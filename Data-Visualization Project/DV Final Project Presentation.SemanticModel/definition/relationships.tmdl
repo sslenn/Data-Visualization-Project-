@@ -1,0 +1,49 @@
+relationship AutoDetected_4bd6f52f-0d77-456b-945e-33ac3b372e76
+	fromColumn: FactSecurityEvents.ActionKey
+	toColumn: DimAction.ActionKey
+
+relationship AutoDetected_45a6fc9e-3383-4881-bb43-82a1def2bad2
+	fromColumn: FactSecurityEvents.'Anomaly Band'
+	toColumn: DimAnomalyBand.'Anomaly Band'
+
+relationship AutoDetected_64e8797e-f129-415a-877e-64967c2bfd58
+	fromColumn: FactSecurityEvents.AttackKey
+	toColumn: DimAttack.AttackKey
+
+relationship AutoDetected_e9af819d-bd09-472f-b703-1126b36368b4
+	fromColumn: FactSecurityEvents.DateKey
+	toColumn: DimDate.DateKey
+
+relationship AutoDetected_d22d0716-69f9-4007-be6e-bba363046f7f
+	fromColumn: FactSecurityEvents.HourKey
+	toColumn: DimHour.HourKey
+
+relationship AutoDetected_4278436a-a94b-470c-aa4d-300e2db84525
+	fromColumn: FactSecurityEvents.DeviceKey
+	toColumn: DimDevice.DeviceKey
+
+relationship AutoDetected_45e63bbc-a3fe-4077-a2a0-0edbd798ef4c
+	fromColumn: FactSecurityEvents.LocationKey
+	toColumn: DimLocation.LocationKey
+
+relationship AutoDetected_28d8ed2a-3ec2-4310-96e3-dd1b6fe7afe9
+	fromColumn: FactSecurityEvents.SegmentKey
+	toColumn: DimNetworkSegment.SegmentKey
+
+relationship AutoDetected_7179ae77-060d-489c-8e44-5d3f7b34673c
+	fromColumn: FactSecurityEvents.ProtocolKey
+	toColumn: DimProtocol.ProtocolKey
+
+relationship AutoDetected_570ede04-d54e-4822-b4b0-de2dec51e6e4
+	fromColumn: FactSecurityEvents.SeverityKey
+	toColumn: DimSeverity.SeverityKey
+
+relationship AutoDetected_64f7e8ab-c7fb-4c76-962e-648bd41372e4
+	fromColumn: FactSecurityEvents.TrafficKey
+	toColumn: DimTraffic.TrafficKey
+
+relationship 96bcada5-6575-476b-964f-f7110f400b89
+	joinOnDateBehavior: datePartOnly
+	fromColumn: DimDate.Month
+	toColumn: LocalDateTable_2fa2ad7f-6a88-4321-a471-14339cbb72d8.Date
+

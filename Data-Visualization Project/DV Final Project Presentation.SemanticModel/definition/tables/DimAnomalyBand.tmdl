@@ -1,0 +1,45 @@
+table DimAnomalyBand
+	lineageTag: fdd7bcc1-8f91-4dc9-8c4d-6537ea7eb876
+
+	column BandKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 7222b369-b57f-4176-bcf1-115ad985a5ce
+		summarizeBy: none
+		sourceColumn: BandKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Anomaly Band'
+		dataType: string
+		lineageTag: e8827ead-9b12-49e0-9c79-848bf0385190
+		summarizeBy: none
+		sourceColumn: Anomaly Band
+		sortByColumn: 'Band Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Band Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: a30dd092-b9b9-4bbd-a8ae-335d1605b395
+		summarizeBy: none
+		sourceColumn: Band Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimAnomalyBand = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimAnomalyBand_Sheet = Source{[Item="DimAnomalyBand",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimAnomalyBand_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"BandKey", Int64.Type}, {"Anomaly Band", type text}, {"Band Sort", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

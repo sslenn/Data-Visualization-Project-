@@ -1,0 +1,45 @@
+table DimSeverity
+	lineageTag: 531702ae-9f45-4543-9c77-d573a96cc1dd
+
+	column SeverityKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e5b5bb1-81e5-4453-81d3-7d912bf9e5d4
+		summarizeBy: none
+		sourceColumn: SeverityKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Severity Level'
+		dataType: string
+		lineageTag: 56f5e560-97f7-4817-ae73-2805eb7e3a13
+		summarizeBy: none
+		sourceColumn: Severity Level
+		sortByColumn: 'Severity Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Severity Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2acefa68-dea0-419b-84d8-a21ff2766354
+		summarizeBy: none
+		sourceColumn: Severity Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimSeverity = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimSeverity_Sheet = Source{[Item="DimSeverity",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimSeverity_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"SeverityKey", Int64.Type}, {"Severity Level", type text}, {"Severity Sort", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

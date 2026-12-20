@@ -1,0 +1,120 @@
+table DimDate
+	lineageTag: ad737b92-90cf-4fb4-a2f8-8e2fda93829d
+
+	column Date
+		dataType: int64
+		formatString: 0
+		lineageTag: 569c13fc-fb93-40cf-b331-e784f01e2d64
+		summarizeBy: sum
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 7fd4af84-9e0f-444a-a909-f98b3abb1248
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 5c7bfdb3-4c01-4261-9215-6f7db4282f4f
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: string
+		lineageTag: 1fe3c3cc-2ec3-4ea6-801f-ebd0c3410386
+		summarizeBy: none
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 4af4ef47-87d7-45cd-9c6d-fb7f717f5b3f
+		summarizeBy: sum
+		sourceColumn: Month Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: dateTime
+		formatString: yyyy-mm
+		lineageTag: b82591a9-4f34-46b7-9ffc-43224657e610
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: 'Month Sort'
+
+		variation Variation
+			isDefault
+			relationship: 96bcada5-6575-476b-964f-f7110f400b89
+			defaultHierarchy: LocalDateTable_2fa2ad7f-6a88-4321-a471-14339cbb72d8.'Date Hierarchy'
+
+		changedProperty = DataType
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column 'Month Name'
+		dataType: string
+		lineageTag: 7abd6c7e-60a2-4417-b31a-e90de5c640f3
+		summarizeBy: none
+		sourceColumn: Month Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: 61959ff2-8c5c-43c4-9a93-af21ee1c7525
+		summarizeBy: sum
+		sourceColumn: Month Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day of Week'
+		dataType: string
+		lineageTag: 0ca8ee72-a50b-45b8-9478-f36a638df1f8
+		summarizeBy: none
+		sourceColumn: Day of Week
+		sortByColumn: 'Day Sort'
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Day Sort'
+		dataType: int64
+		formatString: 0
+		lineageTag: c8f4e4c5-788e-46ff-9b42-e40f3a458b30
+		summarizeBy: sum
+		sourceColumn: Day Sort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimDate_Sheet = Source{[Item="DimDate",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimDate_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Date", Int64.Type}, {"DateKey", Int64.Type}, {"Year", Int64.Type}, {"Quarter", type text}, {"Month Number", Int64.Type}, {"Month", Int64.Type}, {"Month Name", type text}, {"Month Sort", Int64.Type}, {"Day of Week", type text}, {"Day Sort", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

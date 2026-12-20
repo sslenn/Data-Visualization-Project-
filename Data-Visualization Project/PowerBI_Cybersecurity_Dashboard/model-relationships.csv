@@ -1,0 +1,12 @@
+FromTable,FromColumn,ToTable,ToColumn,Cardinality,CrossFilterDirection
+DimDate,DateKey,FactSecurityEvents,DateKey,1:*,Single
+DimHour,HourKey,FactSecurityEvents,HourKey,1:*,Single
+DimAttack,AttackKey,FactSecurityEvents,AttackKey,1:*,Single
+DimSeverity,SeverityKey,FactSecurityEvents,SeverityKey,1:*,Single
+DimAction,ActionKey,FactSecurityEvents,ActionKey,1:*,Single
+DimNetworkSegment,SegmentKey,FactSecurityEvents,SegmentKey,1:*,Single
+DimProtocol,ProtocolKey,FactSecurityEvents,ProtocolKey,1:*,Single
+DimTraffic,TrafficKey,FactSecurityEvents,TrafficKey,1:*,Single
+DimLocation,LocationKey,FactSecurityEvents,LocationKey,1:*,Single
+DimDevice,DeviceKey,FactSecurityEvents,DeviceKey,1:*,Single
+DimAnomalyBand,BandKey,FactSecurityEvents,AnomalyBandKey,1:*,Single

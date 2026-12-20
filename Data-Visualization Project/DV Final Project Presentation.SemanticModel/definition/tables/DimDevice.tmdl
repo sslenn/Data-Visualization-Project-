@@ -1,0 +1,41 @@
+table DimDevice
+	lineageTag: 8c1e57a4-780b-4057-b1c0-bd9cb32dc342
+
+	column DeviceKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 823b8fed-4a85-4ecf-933e-cc316751b8bf
+		summarizeBy: none
+		sourceColumn: DeviceKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Device OS'
+		dataType: string
+		lineageTag: 69847a2f-367a-4194-89a9-0c65f09081dc
+		summarizeBy: none
+		sourceColumn: Device OS
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Browser Family'
+		dataType: string
+		lineageTag: 1810624f-1408-44c5-b50a-81fee18d7c9b
+		summarizeBy: none
+		sourceColumn: Browser Family
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimDevice = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimDevice_Sheet = Source{[Item="DimDevice",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimDevice_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"DeviceKey", Int64.Type}, {"Device OS", type text}, {"Browser Family", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

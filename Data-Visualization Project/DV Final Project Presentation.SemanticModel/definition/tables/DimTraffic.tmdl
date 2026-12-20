@@ -1,0 +1,33 @@
+table DimTraffic
+	lineageTag: 946ad462-4ab5-49f3-bcd8-84c431f2fdd9
+
+	column TrafficKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 491fa003-be74-450a-b61d-4f59e0dd5698
+		summarizeBy: none
+		sourceColumn: TrafficKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Traffic Type'
+		dataType: string
+		lineageTag: 5ccaa5a9-dd0d-4973-ae57-38def6425a97
+		summarizeBy: none
+		sourceColumn: Traffic Type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimTraffic = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents("D:\DV\Data-Visualization Project\PowerBI_Cybersecurity_Dashboard\Cybersecurity_Dashboard_Model.xlsx"), null, true),
+				    DimTraffic_Sheet = Source{[Item="DimTraffic",Kind="Sheet"]}[Data],
+				    #"Promoted Headers" = Table.PromoteHeaders(DimTraffic_Sheet, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"TrafficKey", Int64.Type}, {"Traffic Type", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

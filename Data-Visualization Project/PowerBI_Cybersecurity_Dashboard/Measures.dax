@@ -1,0 +1,52 @@
+Total Events = COUNTROWS ( FactSecurityEvents )
+
+Blocked Events =
+CALCULATE ( [Total Events], DimAction[Action Taken] = "Blocked" )
+
+Percent Blocked = DIVIDE ( [Blocked Events], [Total Events] )
+
+High Severity Events =
+CALCULATE ( [Total Events], DimSeverity[Severity Level] = "High" )
+
+Percent High Severity = DIVIDE ( [High Severity Events], [Total Events] )
+
+Mean Anomaly Score = AVERAGE ( FactSecurityEvents[Anomaly Scores] )
+
+Action Share % =
+DIVIDE (
+    [Total Events],
+    CALCULATE ( [Total Events], REMOVEFILTERS ( DimAction[Action Taken] ) )
+)
+
+IoC Detection Rate =
+DIVIDE (
+    CALCULATE ( [Total Events], FactSecurityEvents[IoC Detected] = "Yes" ),
+    [Total Events]
+)
+
+Alert Trigger Rate =
+DIVIDE (
+    CALCULATE ( [Total Events], FactSecurityEvents[Alert Triggered] = "Yes" ),
+    [Total Events]
+)
+
+Proxy Usage Rate =
+DIVIDE (
+    CALCULATE ( [Total Events], FactSecurityEvents[Proxy Used] = "Yes" ),
+    [Total Events]
+)
+
+Firewall Log Rate =
+DIVIDE (
+    CALCULATE ( [Total Events], FactSecurityEvents[Firewall Log] = "Yes" ),
+    [Total Events]
+)
+
+IDS/IPS Alert Rate =
+DIVIDE (
+    CALCULATE ( [Total Events], FactSecurityEvents[IDS/IPS Alert] = "Yes" ),
+    [Total Events]
+)
+
+Partial Month =
+IF ( MAX ( DimDate[Year] ) = 2023 && MAX ( DimDate[Month Number] ) = 10, "October 2023 is partial", BLANK () )

@@ -1,0 +1,33 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_QueryOrder = ["DimAction","DimAnomalyBand","DimAttack","DimDate","DimHour","DimDevice","DimLocation","DimNetworkSegment","DimProtocol","DimSeverity","DimTraffic","FactSecurityEvents"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DimAction
+ref table DimAnomalyBand
+ref table DimAttack
+ref table DimDate
+ref table DimHour
+ref table DimDevice
+ref table DimLocation
+ref table DimNetworkSegment
+ref table DimProtocol
+ref table DimSeverity
+ref table DimTraffic
+ref table FactSecurityEvents
+ref table 'Detection Signals'
+ref table DateTableTemplate_44a56bad-8765-4ba4-a8eb-07b93a442991
+ref table LocalDateTable_2fa2ad7f-6a88-4321-a471-14339cbb72d8
+
+ref cultureInfo en-US
+

@@ -1,0 +1,42 @@
+table 'Detection Signals'
+	lineageTag: c802c100-67dd-49eb-9df3-fda21bb0b33a
+
+	measure 'Detection Signals' =
+			
+			DATATABLE (
+			    "Signal", STRING,
+			    {
+			        { "IoC Detection Rate" },
+			        { "Alert Trigger Rate" },
+			        { "Proxy Usage Rate" },
+			        { "Firewall Log Rate" },
+			        { "IDS/IPS Alert Rate" }
+			    }
+			)
+		lineageTag: b11c978c-e2be-410b-ae3b-3e5124d3ea52
+
+	column Signal
+		lineageTag: 0f2a83d3-27b9-412f-9853-be8295653b74
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Signal]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Detection Signals' = calculated
+		mode: import
+		source =
+				
+				DATATABLE (
+				    "Signal", STRING,
+				    {
+				        { "IoC Detection Rate" },
+				        { "Alert Trigger Rate" },
+				        { "Proxy Usage Rate" },
+				        { "Firewall Log Rate" },
+				        { "IDS/IPS Alert Rate" }
+				    }
+				)
+
+	annotation PBI_Id = f66b4dba9c254e18ae5b0fbee02ede93
+
